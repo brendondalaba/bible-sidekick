@@ -9,6 +9,8 @@ Astro + Tailwind CSS v4 + TypeScript, brought onto bd-style after the fact.
 - Code conventions: `docs/CODE_STYLE.md`. UI and color rules: `docs/DESIGN.md`. Read the relevant one first.
 - UI uses role colors from `src/styles/tokens.css` (`bg-primary`, `text-muted-foreground`, ...). Never raw hex,
   never Tailwind palette colors, never `dark:` classes; tokens already handle light and dark.
+- The bd look (mono display headings, soft radii, 1.5px borders, `press`/`link`/`eyebrow`/`section-num`/`ticks`)
+  comes from `src/styles/signature.css`, copied from bd-style. Don't edit it here; use its utilities.
 
 ## Workflow
 
