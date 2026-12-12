@@ -55,12 +55,12 @@ const plural = (n: number) => (n === 1 ? "book" : "books");
 ---
 
 <div class="space-y-6">
-  <section class="rounded-xl border border-primary bg-accent p-4 text-accent-foreground sm:p-6">
-    <p class="font-medium text-xs uppercase tracking-wider">
-      Where {title} fits
+  <section class="ticks rounded-xl border bg-surface p-4 text-surface-foreground sm:p-6">
+    <p class="eyebrow">Where {title} fits</p>
+    <p class="mt-3 font-display font-semibold text-2xl tracking-tight">
+      {spanLabel(span)}
     </p>
-    <p class="mt-1 font-semibold text-2xl tracking-tight">{spanLabel(span)}</p>
-    {span.note && <p class="mt-2 text-sm">{span.note}</p>}
+    {span.note && <p class="mt-2 text-muted-foreground text-sm">{span.note}</p>}
   </section>
 
   {

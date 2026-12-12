@@ -10,13 +10,13 @@
 
 <template data-toast-template>
   <div
-    class="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-lg border bg-surface px-4 py-3 text-sm shadow-sm motion-safe:animate-[toast-in_200ms_ease-out]"
+    class="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-lg border bg-surface px-4 py-3 text-sm motion-safe:animate-[toast-in_250ms_var(--ease-out-expo)]"
   >
     <p class="flex-1" data-toast-text></p>
     <button
       type="button"
       data-toast-action
-      class="hidden shrink-0 font-medium text-primary hover:underline"
+      class="link hidden shrink-0"
     >
       Undo
     </button>

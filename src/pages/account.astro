@@ -30,7 +30,8 @@ const books = Object.fromEntries(
 
     <!-- Signed out: sign up / sign in -->
     <section data-state="signed-out" hidden>
-      <h1 class="font-semibold text-2xl tracking-tight">
+      <p class="eyebrow">Account</p>
+      <h1 class="mt-3 font-semibold text-3xl">
         Create your free account
       </h1>
       <p class="mt-2 text-muted-foreground">
@@ -74,11 +75,11 @@ const books = Object.fromEntries(
       <button
         type="button"
         data-google
-        class="mt-6 inline-flex h-10 w-full items-center justify-center gap-3 rounded-md border border-input bg-surface px-6 font-medium text-sm transition-colors duration-150 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
+        class="press mt-6 inline-flex h-10 w-full items-center justify-center gap-3 rounded-md border border-input bg-surface px-6 font-medium text-sm hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
       >
         <!-- Google's "G" must keep its brand colors (Google sign-in branding
              guidelines), the one place raw colors are allowed. -->
-        <svg class="size-5" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="size-4" viewBox="0 0 24 24" aria-hidden="true">
           <path
             fill="#4285F4"
             d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z"
@@ -104,9 +105,9 @@ const books = Object.fromEntries(
       </p>
       <p class="mt-2 text-center text-muted-foreground text-xs">
         By continuing, you confirm you're 13 or older and agree to the{" "}
-        <a href="/terms" class="font-medium text-primary hover:underline">Terms of Service</a>{" "}
+        <a href="/terms" class="link text-foreground">Terms of Service</a>{" "}
         and{" "}
-        <a href="/privacy" class="font-medium text-primary hover:underline">Privacy Policy</a>.
+        <a href="/privacy" class="link text-foreground">Privacy Policy</a>.
       </p>
 
       <p
@@ -118,7 +119,7 @@ const books = Object.fromEntries(
 
       <a
         href="/"
-        class="mt-8 block text-center font-medium text-primary text-sm hover:underline"
+        class="link mt-8 block text-center text-sm"
       >
         Keep using without an account
       </a>
@@ -128,10 +129,10 @@ const books = Object.fromEntries(
     <section data-state="signed-in" hidden>
       <div class="flex items-center gap-4">
         <span
-          class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground text-xl"
+          class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary font-display font-semibold text-primary-foreground text-xl"
           data-initial></span>
         <div class="min-w-0">
-          <h1 class="truncate font-semibold text-2xl tracking-tight" data-name>
+          <h1 class="truncate font-semibold text-2xl" data-name>
             Your account
           </h1>
           <p class="truncate text-muted-foreground text-sm" data-email></p>
@@ -149,20 +150,20 @@ const books = Object.fromEntries(
       <dl class="mt-8 grid grid-cols-3 gap-2 text-center">
         <div class="rounded-xl border bg-surface p-3">
           <dt class="text-muted-foreground text-xs">Books finished</dt>
-          <dd class="mt-1 font-semibold text-2xl tabular-nums" data-stat="books">
+          <dd class="mt-1 font-display font-semibold text-2xl tabular-nums" data-stat="books">
             0
           </dd>
         </div>
         <div class="rounded-xl border bg-surface p-3">
           <dt class="text-muted-foreground text-xs">Times finished</dt>
-          <dd class="mt-1 font-semibold text-2xl tabular-nums" data-stat="times">
+          <dd class="mt-1 font-display font-semibold text-2xl tabular-nums" data-stat="times">
             0
           </dd>
         </div>
         <div class="rounded-xl border bg-surface p-3">
           <dt class="text-muted-foreground text-xs">Chapters read</dt>
           <dd
-            class="mt-1 font-semibold text-2xl tabular-nums"
+            class="mt-1 font-display font-semibold text-2xl tabular-nums"
             data-stat="chapters"
           >
             0
@@ -181,7 +182,7 @@ const books = Object.fromEntries(
       <button
         type="button"
         data-sign-out
-        class="mt-10 inline-flex h-9 w-full items-center justify-center rounded-md border border-input font-medium text-sm transition-colors duration-150 hover:bg-accent hover:text-accent-foreground"
+        class="press mt-10 inline-flex h-9 w-full items-center justify-center rounded-md border border-input bg-background font-medium text-sm hover:bg-accent hover:text-accent-foreground"
       >
         Sign out
       </button>
@@ -202,7 +203,7 @@ const books = Object.fromEntries(
         <button
           type="button"
           data-delete-start
-          class="mt-4 inline-flex h-9 items-center justify-center rounded-md border border-danger px-4 font-medium text-sm transition-colors duration-150 hover:bg-danger hover:text-danger-foreground"
+          class="press mt-4 inline-flex h-9 items-center justify-center rounded-md border border-danger px-4 font-medium text-sm hover:bg-danger hover:text-danger-foreground"
         >
           Delete my account
         </button>
@@ -225,14 +226,14 @@ const books = Object.fromEntries(
               type="button"
               disabled
               data-delete-confirm-button
-              class="inline-flex h-9 flex-1 items-center justify-center rounded-md bg-danger px-4 font-medium text-danger-foreground text-sm transition-colors duration-150 hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-50"
+              class="press inline-flex h-9 flex-1 items-center justify-center rounded-md bg-danger px-4 font-medium text-danger-foreground text-sm hover:bg-danger/90 disabled:pointer-events-none disabled:opacity-50"
             >
               Permanently delete
             </button>
             <button
               type="button"
               data-delete-cancel
-              class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 font-medium text-sm transition-colors duration-150 hover:bg-accent hover:text-accent-foreground"
+              class="press inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 font-medium text-sm hover:bg-accent hover:text-accent-foreground"
             >
               Cancel
             </button>
@@ -248,14 +249,14 @@ const books = Object.fromEntries(
 
     <!-- After deleting -->
     <section data-state="deleted" hidden>
-      <h1 class="font-semibold text-2xl tracking-tight">Account deleted</h1>
+      <h1 class="font-semibold text-3xl">Account deleted</h1>
       <p class="mt-2 text-muted-foreground">
         Your account and all of your reading progress have been erased.
         You're welcome back any time.
       </p>
       <a
         href="/"
-        class="mt-6 inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 font-medium text-primary-foreground text-sm transition-colors duration-150 hover:bg-primary/90"
+        class="press mt-6 inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 font-medium text-primary-foreground text-sm hover:bg-primary/90"
       >
         Back to Bible Sidekick
       </a>
@@ -423,7 +424,7 @@ const books = Object.fromEntries(
         const link = document.createElement("a");
         link.href = `/bible/${entry.book}`;
         link.className =
-          "flex items-center justify-between gap-3 rounded-xl border bg-surface px-4 py-3 text-sm transition-colors duration-150 hover:border-primary";
+          "press flex items-center justify-between gap-3 rounded-xl border bg-surface px-4 py-3 text-sm hover:border-primary";
         const title = document.createElement("span");
         title.className = "font-medium";
         title.textContent = info?.title ?? entry.book;
