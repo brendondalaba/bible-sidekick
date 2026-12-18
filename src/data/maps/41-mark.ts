@@ -107,7 +107,7 @@ export const MARK: BookMap[] = [
     covers: "Mark 10",
     caption:
       '"The Son of Man did not come to be served, but to serve, and to give His life as a ransom for many" (10:45). Jesus said this on the road up to Jerusalem.',
-    frame: [34.7, 31.6, 35.95, 32.95],
+    frame: [34.7, 31.6, 35.95, 33.1],
     places: [
       place(
         "Capernaum",

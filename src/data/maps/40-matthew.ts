@@ -185,7 +185,7 @@ export const MATTHEW: BookMap[] = [
     covers: "Matthew 19–20",
     caption:
       "Jesus left Galilee for the last time and went to Judea by the region across the Jordan, predicting His death on the way. At Jericho He healed two blind men; then He climbed to Jerusalem.",
-    frame: [34.7, 31.6, 35.95, 32.95],
+    frame: [34.7, 31.6, 35.95, 33.1],
     places: [
       place(
         "Capernaum",

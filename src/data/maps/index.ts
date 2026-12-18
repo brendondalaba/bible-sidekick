@@ -43,6 +43,21 @@ import { MARK } from "./41-mark";
 import { LUKE } from "./42-luke";
 import { JOHN } from "./43-john";
 import { ACTS } from "./44-acts";
+import { ROMANS } from "./45-romans";
+import { FIRST_CORINTHIANS } from "./46-1-corinthians";
+import { SECOND_CORINTHIANS } from "./47-2-corinthians";
+import { GALATIANS } from "./48-galatians";
+import { EPHESIANS } from "./49-ephesians";
+import { PHILIPPIANS } from "./50-philippians";
+import { COLOSSIANS } from "./51-colossians";
+import { FIRST_THESSALONIANS } from "./52-1-thessalonians";
+import { SECOND_THESSALONIANS } from "./53-2-thessalonians";
+import { FIRST_TIMOTHY } from "./54-1-timothy";
+import { SECOND_TIMOTHY } from "./55-2-timothy";
+import { TITUS } from "./56-titus";
+import { PHILEMON } from "./57-philemon";
+import { FIRST_PETER } from "./60-1-peter";
+import { REVELATION } from "./66-revelation";
 import type { BookMap } from "./types";
 
 export const MAPS: Record<string, BookMap[]> = {
@@ -84,4 +99,19 @@ export const MAPS: Record<string, BookMap[]> = {
   "42-luke": LUKE,
   "43-john": JOHN,
   "44-acts": ACTS,
+  "45-romans": ROMANS,
+  "46-1-corinthians": FIRST_CORINTHIANS,
+  "47-2-corinthians": SECOND_CORINTHIANS,
+  "48-galatians": GALATIANS,
+  "49-ephesians": EPHESIANS,
+  "50-philippians": PHILIPPIANS,
+  "51-colossians": COLOSSIANS,
+  "52-1-thessalonians": FIRST_THESSALONIANS,
+  "53-2-thessalonians": SECOND_THESSALONIANS,
+  "54-1-timothy": FIRST_TIMOTHY,
+  "55-2-timothy": SECOND_TIMOTHY,
+  "56-titus": TITUS,
+  "57-philemon": PHILEMON,
+  "60-1-peter": FIRST_PETER,
+  "66-revelation": REVELATION,
 };
