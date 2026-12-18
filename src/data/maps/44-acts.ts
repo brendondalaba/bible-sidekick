@@ -498,7 +498,7 @@ export const ACTS: BookMap[] = [
     covers: "Acts 27–28",
     caption:
       "Sent to Rome as a prisoner, Paul sailed late in the season. A two-week storm wrecked the ship on Malta, but God kept every one of the 276 on board alive, as He had promised.",
-    frame: [11.4, 30.6, 36.4, 42.6],
+    frame: [11.4, 30.6, 36.4, 43.6],
     places: [
       place(
         "Caesarea",

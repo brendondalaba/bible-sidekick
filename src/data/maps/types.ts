@@ -32,6 +32,12 @@ export type RegionLabel = {
   kind: "land" | "water";
 };
 
+/** A shaded area, such as a city's walls or a kingdom's extent. */
+export type Area = {
+  name: string;
+  points: LonLat[];
+};
+
 export type BookMap = {
   title: string;
   /** Chapters the map covers, e.g. "Genesis 11–12". */
@@ -42,4 +48,5 @@ export type BookMap = {
   places: Place[];
   routes?: Route[];
   regions?: RegionLabel[];
+  areas?: Area[];
 };
