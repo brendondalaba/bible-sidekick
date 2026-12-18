@@ -78,6 +78,17 @@
   --genre-epistle-foreground: light-dark(oklch(0.25 0.05 80), oklch(0.18 0.03 255));
   --genre-apocalyptic: light-dark(oklch(0.52 0.19 25), oklch(0.76 0.13 25));
   --genre-apocalyptic-foreground: light-dark(oklch(0.985 0.005 255), oklch(0.18 0.03 255));
+
+  /* Project: Maps tab (bible-sidekick). Land, water, coast and river fills; water text is
+     for sea names on --map-water. */
+  --map-land: light-dark(oklch(1 0 0), oklch(0.25 0.014 var(--brand-hue)));
+  --map-water: light-dark(oklch(0.91 0.025 var(--brand-hue)), oklch(0.18 0.02 var(--brand-hue)));
+  --map-coast: light-dark(oklch(0.78 0.03 var(--brand-hue)), oklch(0.38 0.02 var(--brand-hue)));
+  --map-river: light-dark(oklch(0.74 0.07 var(--brand-hue)), oklch(0.42 0.06 var(--brand-hue)));
+  --map-water-foreground: light-dark(
+    oklch(0.42 0.07 var(--brand-hue)),
+    oklch(0.74 0.05 var(--brand-hue))
+  );
 }
 
 :root[data-theme="light"] {
@@ -138,4 +149,11 @@
   --color-genre-epistle-foreground: var(--genre-epistle-foreground);
   --color-genre-apocalyptic: var(--genre-apocalyptic);
   --color-genre-apocalyptic-foreground: var(--genre-apocalyptic-foreground);
+
+  /* Project: Maps tab */
+  --color-map-land: var(--map-land);
+  --color-map-water: var(--map-water);
+  --color-map-coast: var(--map-coast);
+  --color-map-river: var(--map-river);
+  --color-map-water-foreground: var(--map-water-foreground);
 }

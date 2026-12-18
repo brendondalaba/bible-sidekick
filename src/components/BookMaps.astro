@@ -1,0 +1,459 @@
+---
+/*
+ * Maps tab: one or more maps of where a book's events happen.
+ * The maps are drawn at build time from real coastlines (see mapGeometry.ts);
+ * names are HTML on top of the SVG so they stay readable at any map size.
+ * Tapping a place, on the map or in the list under it, shows its note.
+ */
+import type { BookMap, LabelSide } from "@/data/maps/types";
+import {
+  basemapPaths,
+  createProjection,
+  type LonLat,
+  MAP_WIDTH,
+  pathFrom,
+} from "@/lib/mapGeometry";
+
+type Props = {
+  maps: BookMap[];
+};
+
+const { maps } = Astro.props;
+
+const ARROW = 15;
+// Tall maps stop growing at this height on wide screens.
+const MAX_HEIGHT = "36rem";
+
+const drawn = maps.map((map, mapIndex) => {
+  const { height, project } = createProjection(map.frame);
+  const percent = (at: LonLat) => {
+    const [x, y] = project(at);
+    return `left:${((x / MAP_WIDTH) * 100).toFixed(2)}%;top:${((y / height) * 100).toFixed(2)}%`;
+  };
+  // Names near an edge go on the inner side, so they are never cut off.
+  const sideFor = (at: LonLat, side: LabelSide): LabelSide => {
+    const [x, y] = project(at);
+    const fx = x / MAP_WIDTH;
+    const fy = y / height;
+    let [ns, ew] = side.length === 2 ? [side[0], side[1]] : ["", ""];
+    if (side === "n" || side === "s") ns = side;
+    if (side === "e" || side === "w") ew = side;
+    if (ew === "e" && fx > 0.85) ew = "w";
+    if (ew === "w" && fx < 0.15) ew = "e";
+    if (ns === "n" && fy < 0.1) ns = "s";
+    if (ns === "s" && fy > 0.9) ns = "n";
+    return `${ns}${ew}` as LabelSide;
+  };
+  const byName = new Map(map.places.map(place => [place.name, place]));
+
+  const routes = (map.routes ?? []).map(route => {
+    const stops = route.via.map(step => {
+      if (typeof step !== "string") return { at: step, isPlace: false };
+      const place = byName.get(step);
+      if (!place) throw new Error(`${map.title}: no place called ${step}`);
+      return { at: place.at, isPlace: true };
+    });
+    const points = stops.map(stop => project(stop.at));
+
+    // A small arrowhead halfway along each leg between two named places.
+    const arrows: string[] = [];
+    let legStart = 0;
+    stops.forEach((stop, i) => {
+      if (i === 0 || !stop.isPlace) return;
+      const leg = points.slice(legStart, i + 1);
+      legStart = i;
+      const lengths = leg
+        .slice(1)
+        .map((p, j) => Math.hypot(p[0] - leg[j][0], p[1] - leg[j][1]));
+      let half = lengths.reduce((a, b) => a + b, 0) / 2;
+      for (let j = 0; j < lengths.length; j++) {
+        if (half > lengths[j]) {
+          half -= lengths[j];
+          continue;
+        }
+        const [ax, ay] = leg[j];
+        const [bx, by] = leg[j + 1];
+        const t = lengths[j] === 0 ? 0 : half / lengths[j];
+        const angle = Math.atan2(by - ay, bx - ax);
+        const tip: LonLat = [ax + (bx - ax) * t, ay + (by - ay) * t];
+        const corner = (turn: number): LonLat => [
+          tip[0] - ARROW * Math.cos(angle + turn),
+          tip[1] - ARROW * Math.sin(angle + turn),
+        ];
+        arrows.push(pathFrom([tip, corner(0.5), corner(-0.5)], true));
+        break;
+      }
+    });
+
+    return {
+      name: route.name,
+      isSecondary: route.isSecondary ?? false,
+      line: pathFrom(points, false),
+      arrows: arrows.join(""),
+    };
+  });
+
+  const areas = (map.areas ?? []).map(area => ({
+    name: area.name,
+    path: pathFrom(area.points.map(project), true),
+  }));
+
+  return {
+    ...map,
+    areas,
+    id: `map-${mapIndex + 1}`,
+    height,
+    paths: basemapPaths(map.frame),
+    routes,
+    percent,
+    sideFor,
+  };
+});
+---
+
+<div class="space-y-12">
+  {
+    
+    
+    
+    drawn.map((map, mapIndex) => (
+      <section aria-labelledby={`${map.id}-title`} data-map class="space-y-3">
+        <div>
+          <h2
+            id={`${map.id}-title`}
+            class="font-display font-semibold text-xl tracking-tight sm:text-2xl"
+          >
+            <span class="section-num" aria-hidden="true">
+              {String(mapIndex + 1).padStart(2, "0")}
+            </span>{" "}
+            {map.title}
+          </h2>
+          <p class="eyebrow mt-1">{map.covers}</p>
+        </div>
+
+        <figure class="space-y-3">
+          <div
+            data-map-frame
+            class="@container relative overflow-hidden rounded-xl border bg-map-water"
+            style={`aspect-ratio:${MAP_WIDTH}/${map.height};max-width:calc(${MAX_HEIGHT} * ${(MAP_WIDTH / map.height).toFixed(3)})`}
+          >
+            <svg
+              viewBox={`0 0 ${MAP_WIDTH} ${map.height}`}
+              class="absolute inset-0 size-full"
+              aria-hidden="true"
+            >
+              <path
+                d={map.paths.land}
+                fill-rule="evenodd"
+                class="fill-map-land stroke-map-coast"
+                stroke-width="1.5"
+                vector-effect="non-scaling-stroke"
+                stroke-linejoin="round"
+              />
+
+              <path
+                d={map.paths.rivers}
+                fill="none"
+                class="stroke-map-river"
+                stroke-width="1.5"
+                vector-effect="non-scaling-stroke"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d={map.paths.lakes}
+                class="fill-map-water stroke-map-coast"
+                stroke-width="1"
+                vector-effect="non-scaling-stroke"
+              />
+              {map.areas.map(area => (
+                <path
+                  d={area.path}
+                  class="fill-primary/10 stroke-primary"
+                  stroke-width="1.5"
+                  vector-effect="non-scaling-stroke"
+                  stroke-linejoin="round"
+                />
+              ))}
+              {map.routes.map(route => (
+                <g
+                  class={
+                    route.isSecondary
+                      ? "fill-muted-foreground stroke-muted-foreground"
+                      : "fill-primary stroke-primary"
+                  }
+                >
+                  <path
+                    d={route.line}
+                    fill="none"
+                    stroke-width={route.isSecondary ? 1.75 : 2.5}
+                    stroke-dasharray={route.isSecondary ? "5 4" : undefined}
+                    vector-effect="non-scaling-stroke"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path d={route.arrows} stroke="none" />
+                </g>
+              ))}
+            </svg>
+
+            {(map.regions ?? []).map(region => (
+              <span
+                aria-hidden="true"
+                data-region
+                class:list={[
+                  "-translate-x-1/2 -translate-y-1/2 pointer-events-none absolute whitespace-nowrap text-[0.625rem] @xl:text-xs",
+                  region.kind === "water"
+                    ? "text-map-water-foreground italic"
+                    : "font-mono text-muted-foreground uppercase tracking-widest",
+                ]}
+                style={map.percent(region.at)}
+              >
+                {region.name}
+              </span>
+            ))}
+
+            {map.places.map((place, placeIndex) => {
+              const side = map.sideFor(place.at, place.label ?? "e");
+              return (
+                <button
+                  type="button"
+                  data-place={placeIndex}
+                  data-minor={place.isMinor ? "" : undefined}
+                  aria-pressed="false"
+                  class="map-place group absolute size-0"
+                  style={map.percent(place.at)}
+                >
+                  {place.isMinor ? (
+                    <span
+                      aria-hidden="true"
+                      data-mark
+                      class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/70 ring-2 ring-map-land group-aria-pressed:bg-primary group-aria-pressed:ring-primary/30"
+                    />
+                  ) : (
+                    <svg
+                      aria-hidden="true"
+                      data-mark
+                      viewBox="0 0 20 26"
+                      class="absolute h-6.5 w-5 -translate-x-1/2 -translate-y-full text-primary drop-shadow-sm transition-transform duration-150 group-hover:scale-110 group-aria-pressed:scale-125 motion-reduce:transition-none"
+                      style="transform-origin: 50% 100%"
+                    >
+                      <path
+                        d="M10 25.5C10 25.5 1 15.8 1 9.8a9 9 0 0 1 18 0c0 6-9 15.7-9 15.7Z"
+                        fill="currentColor"
+                        class="stroke-map-land"
+                        stroke-width="1.5"
+                      />
+                      <circle cx="10" cy="9.8" r="3.4" class="fill-map-land" />
+                    </svg>
+                  )}
+                  <span
+                    data-label
+                    data-side={side}
+                    class="map-label absolute whitespace-nowrap rounded-md border bg-surface px-1.5 py-0.5 font-medium @xl:text-xs text-[0.6875rem] text-surface-foreground leading-tight shadow-sm group-hover:border-primary group-focus-visible:outline-2 group-focus-visible:outline-ring group-aria-pressed:border-primary group-aria-pressed:bg-primary group-aria-pressed:text-primary-foreground"
+                  >
+                    {place.name}
+                  </span>
+                  {/* A finger-sized target around the point. */}
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      "-translate-x-1/2 absolute size-8 rounded-full",
+                      place.isMinor ? "-translate-y-1/2" : "-translate-y-full",
+                    ]}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <figcaption class="text-muted-foreground text-sm">
+            {map.caption}
+          </figcaption>
+        </figure>
+
+        <div class="rounded-xl border bg-surface p-4 text-surface-foreground" aria-live="polite">
+          <p data-detail-empty class="text-muted-foreground text-sm">
+            Tap a place on the map or in the list below to read what happened
+            there.
+          </p>
+          {map.places.map((place, placeIndex) => (
+            <div data-detail={placeIndex} hidden>
+              <p class="flex flex-wrap items-baseline gap-x-2">
+                <span class="font-display font-semibold">{place.name}</span>
+                <span class="font-mono text-muted-foreground text-xs">
+                  {place.refs}
+                </span>
+              </p>
+              <p class="mt-1 text-sm">{place.note}</p>
+              {place.debated && (
+                <p class="mt-2 border-l-2 pl-2 text-muted-foreground text-xs">
+                  <span class="font-medium">Location debated.</span>{" "}
+                  {place.debated}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <ul class="flex flex-wrap gap-1.5" aria-label={`Places on ${map.title}`}>
+          {map.places.map((place, placeIndex) => (
+            <li>
+              <button
+                type="button"
+                data-place={placeIndex}
+                aria-pressed="false"
+                class="press inline-flex h-8 items-center rounded-full border px-3 text-muted-foreground text-sm hover:border-primary hover:text-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              >
+                {place.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  <p class="text-muted-foreground text-xs">
+    Locations and routes are approximate. Where a site is debated, the map shows
+    the traditional location. Coastlines are today's, from Natural Earth.
+  </p>
+</div>
+
+<style>
+  .map-label[data-hidden] { visibility: hidden; }
+  .map-place[aria-pressed="true"] { z-index: 1; }
+  .map-place[aria-pressed="true"] > .map-label { visibility: visible; }
+  /* Where a place's name sits around its point. A pin's tip is on the point
+     and its head is about 1rem above it; a minor place's dot is centred on it. */
+  .map-label[data-side="n"] { bottom: 1.9rem; left: 0; translate: -50% 0; }
+  .map-label[data-side="s"] { top: 0.35rem; left: 0; translate: -50% 0; }
+  .map-label[data-side="e"] { left: 0.75rem; top: -1rem; translate: 0 -50%; }
+  .map-label[data-side="w"] { right: 0.75rem; top: -1rem; translate: 0 -50%; }
+  .map-label[data-side="ne"] { left: 0.4rem; bottom: 1.6rem; }
+  .map-label[data-side="nw"] { right: 0.4rem; bottom: 1.6rem; }
+  .map-label[data-side="se"] { left: 0.4rem; top: 0.1rem; }
+  .map-label[data-side="sw"] { right: 0.4rem; top: 0.1rem; }
+  [data-minor] > .map-label[data-side="n"] { bottom: 0.5rem; }
+  [data-minor] > .map-label[data-side="s"] { top: 0.5rem; }
+  [data-minor] > .map-label[data-side="e"] { left: 0.55rem; top: 0; }
+  [data-minor] > .map-label[data-side="w"] { right: 0.55rem; top: 0; }
+  [data-minor] > .map-label:is([data-side="ne"], [data-side="nw"]) { bottom: 0.25rem; }
+  [data-minor] > .map-label:is([data-side="se"], [data-side="sw"]) { top: 0.25rem; }
+  [data-minor] > .map-label:is([data-side="ne"], [data-side="se"]) { left: 0.25rem; }
+  [data-minor] > .map-label:is([data-side="nw"], [data-side="sw"]) { right: 0.25rem; }
+</style>
+
+<script>
+  // Fits the names onto each map at its current size, greedily: major places
+  // first, then minor ones, then region names. A name tries its preferred side,
+  // then the others, and is hidden if none fits without covering another name or
+  // pin or running off the map. Hidden names still show when the place is tapped.
+  type Box = { left: number; top: number; right: number; bottom: number };
+  const SIDES = ["e", "w", "n", "s", "ne", "nw", "se", "sw"];
+  const MIRROR: Record<string, string> = {
+    e: "w", w: "e", n: "s", s: "n", ne: "nw", nw: "ne", se: "sw", sw: "se",
+  };
+  const overlaps = (a: Box, b: Box) =>
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const inside = (a: Box, frame: Box) =>
+    a.left >= frame.left && a.right <= frame.right &&
+    a.top >= frame.top && a.bottom <= frame.bottom;
+
+  function fitLabels(frame: HTMLElement) {
+    const bounds = frame.getBoundingClientRect();
+    if (bounds.width === 0) return;
+    // Pins get a little room so names never touch them.
+    const marks = [...frame.querySelectorAll<Element>("[data-mark]")].map(
+      mark => {
+        const r = mark.getBoundingClientRect();
+        return {
+          mark,
+          box: { left: r.left - 3, top: r.top - 3, right: r.right + 3, bottom: r.bottom + 3 },
+        };
+      }
+    );
+    const placed: Box[] = [];
+    const places = [...frame.querySelectorAll<HTMLElement>(".map-place")];
+    const ordered = [
+      ...places.filter(place => !place.hasAttribute("data-minor")),
+      ...places.filter(place => place.hasAttribute("data-minor")),
+    ];
+    for (const place of ordered) {
+      const label = place.querySelector<HTMLElement>("[data-label]");
+      if (!label) continue;
+      const own = place.querySelector("[data-mark]");
+      const preferred = label.dataset.preferred ?? label.dataset.side ?? "e";
+      label.dataset.preferred = preferred;
+      label.removeAttribute("data-hidden");
+      const order = [preferred, MIRROR[preferred], ...SIDES].filter(
+        (side, i, all) => all.indexOf(side) === i
+      );
+      let fitted = false;
+      for (const side of order) {
+        label.dataset.side = side;
+        const box = label.getBoundingClientRect();
+        const clear =
+          inside(box, bounds) &&
+          !placed.some(other => overlaps(box, other)) &&
+          !marks.some(m => m.mark !== own && overlaps(box, m.box));
+        if (clear) {
+          placed.push(box);
+          fitted = true;
+          break;
+        }
+      }
+      if (!fitted) {
+        label.dataset.side = preferred;
+        label.setAttribute("data-hidden", "");
+      }
+    }
+    for (const region of frame.querySelectorAll<HTMLElement>("[data-region]")) {
+      region.style.visibility = "";
+      const box = region.getBoundingClientRect();
+      const clear =
+        inside(box, bounds) &&
+        !placed.some(other => overlaps(box, other)) &&
+        !marks.some(m => overlaps(box, m.box));
+      if (clear) placed.push(box);
+      else region.style.visibility = "hidden";
+    }
+  }
+
+  const resized = new ResizeObserver(entries => {
+    for (const entry of entries) fitLabels(entry.target as HTMLElement);
+  });
+  const frames = document.querySelectorAll<HTMLElement>("[data-map-frame]");
+  for (const frame of frames) resized.observe(frame);
+  // Names change width when the web font arrives.
+  document.fonts.ready.then(() => {
+    for (const frame of frames) fitLabels(frame);
+  });
+
+  // One place selected per map; the pin and its list chip share the state.
+  for (const map of document.querySelectorAll<HTMLElement>("[data-map]")) {
+    const buttons = map.querySelectorAll<HTMLButtonElement>("[data-place]");
+    const details = map.querySelectorAll<HTMLElement>("[data-detail]");
+    const empty = map.querySelector<HTMLElement>("[data-detail-empty]");
+
+    function select(index: string | null) {
+      for (const button of buttons) {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.place === index)
+        );
+      }
+      for (const detail of details) {
+        detail.hidden = detail.dataset.detail !== index;
+      }
+      if (empty) empty.hidden = index !== null;
+    }
+
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const isSelected = button.getAttribute("aria-pressed") === "true";
+        select(isSelected ? null : (button.dataset.place ?? null));
+      });
+    }
+  }
+</script>

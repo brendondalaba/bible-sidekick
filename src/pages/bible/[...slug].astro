@@ -1,10 +1,12 @@
 ---
 import { getCollection } from "astro:content";
 import type { GetStaticPaths } from "astro";
+import BookMaps from "@/components/BookMaps.astro";
 import BookTimeline from "@/components/BookTimeline.astro";
 import ChapterTracker from "@/components/ChapterTracker.astro";
 import GenreBadge from "@/components/GenreBadge.astro";
 import TimesRead from "@/components/TimesRead.astro";
+import { MAPS } from "@/data/maps";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { GLANCE_ID, splitBook } from "@/lib/bookSections";
 
@@ -20,6 +22,8 @@ export const getStaticPaths = (async () => {
 
 const { book, prev, next } = Astro.props;
 const { intro, facts, sections } = splitBook(book.rendered?.html ?? "");
+// Books mostly of poetry or teaching that isn't tied to places have no maps.
+const maps = MAPS[book.id] ?? [];
 
 const toc = [
   ...(facts.length > 0 ? [{ id: GLANCE_ID, label: "At a glance" }] : []),
@@ -72,7 +76,12 @@ const toc = [
     <div
       role="tablist"
       aria-label={`${book.data.title} views`}
-      class="grid grid-cols-3 gap-1 rounded-lg border bg-muted p-1 sm:inline-grid sm:w-[28rem]"
+      class:list={[
+        "grid gap-1 rounded-lg border bg-muted p-1 sm:inline-grid",
+        maps.length > 0
+          ? "grid-cols-4 sm:w-[36rem]"
+          : "grid-cols-3 sm:w-[28rem]",
+      ]}
     >
       <button
         type="button"
@@ -109,6 +118,22 @@ const toc = [
       >
         Timeline
       </button>
+      {
+        maps.length > 0 && (
+          <button
+            type="button"
+            role="tab"
+            id="tab-maps"
+            aria-controls="panel-maps"
+            aria-selected="false"
+            tabindex="-1"
+            data-tab="maps"
+            class="book-tab press h-9 rounded-md border border-transparent font-medium text-muted-foreground text-sm hover:text-foreground"
+          >
+            Maps
+          </button>
+        )
+      }
     </div>
   </div>
 
@@ -240,6 +265,20 @@ const toc = [
     </div>
   </div>
 
+  {
+    maps.length > 0 && (
+      <div
+        id="panel-maps"
+        role="tabpanel"
+        aria-labelledby="tab-maps"
+        hidden
+        class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8"
+      >
+        <BookMaps maps={maps} />
+      </div>
+    )
+  }
+
   <nav
     aria-label="Other books"
     class="mx-auto grid w-full max-w-5xl grid-cols-2 gap-3 px-4 pb-12 sm:px-6"
@@ -272,22 +311,25 @@ const toc = [
 </BaseLayout>
 
 <script>
-  // Tracker / Breakdown / Timeline tabs. Tracker is the default; "#breakdown"
-  // or a link to any Breakdown section (e.g. "#key-verses") opens Breakdown,
-  // and "#timeline" opens Timeline.
-  type Tab = "tracker" | "breakdown" | "timeline";
-  const ORDER: Tab[] = ["tracker", "breakdown", "timeline"];
+  // Tracker / Breakdown / Timeline / Maps tabs. Tracker is the default;
+  // "#breakdown" or a link to any Breakdown section (e.g. "#key-verses") opens
+  // Breakdown, and "#timeline" or "#maps" opens that tab. Books without maps
+  // have no Maps tab.
+  type Tab = "tracker" | "breakdown" | "timeline" | "maps";
   const tabs = document.querySelectorAll<HTMLButtonElement>("[data-tab]");
+  const ORDER = [...tabs].map(tab => tab.dataset.tab as Tab);
   const panels: Record<Tab, HTMLElement | null> = {
     tracker: document.getElementById("panel-tracker"),
     breakdown: document.getElementById("panel-breakdown"),
     timeline: document.getElementById("panel-timeline"),
+    maps: document.getElementById("panel-maps"),
   };
 
   function tabForHash(hash: string): Tab {
     const id = decodeURIComponent(hash.slice(1));
     if (id === "breakdown") return "breakdown";
     if (id === "timeline") return "timeline";
+    if (id === "maps" && panels.maps) return "maps";
     if (id && panels.breakdown?.querySelector(`[id="${CSS.escape(id)}"]`)) {
       return "breakdown";
     }

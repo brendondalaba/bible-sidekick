@@ -76,6 +76,13 @@ Defined in `tokens.css` next to the client layer, used by `GenreBadge.astro` (`b
 | Epistle | 10.1 | 11.9 |
 | Apocalyptic | 5.8 | 8.3 |
 
+### Project tokens: maps
+
+`--map-land`, `--map-water`, `--map-coast`, `--map-river` and `--map-water-foreground` color the Maps tab
+(`BookMaps.astro`). Place names sit on `bg-surface` pills and land names use `text-muted-foreground`, so readable text
+never depends on the map fills. Sea names use `--map-water-foreground` on `--map-water`. Pins and main routes use
+`--primary`; side trips use `--muted-foreground`, dashed.
+
 ### Re-skinning quickly
 
 1. Set `--brand-hue` in `tokens.css` to the client's brand hue (the `h` of their color in oklch; any color picker
