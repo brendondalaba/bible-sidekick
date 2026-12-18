@@ -2,7 +2,7 @@
  * Shorthand for writing map data, plus frames and labels that many maps share.
  */
 import type { Frame, LonLat } from "@/lib/mapGeometry";
-import type { Place, RegionLabel } from "./types";
+import type { Area, Place, RegionLabel } from "./types";
 
 /** A place: name, [lon, lat], chapter refs, note, and any extras. */
 export function place(
@@ -109,3 +109,44 @@ export const EXILE_ROUTE: LonLat[] = [
 
 /** The same road home. */
 export const RETURN_ROUTE: LonLat[] = [...EXILE_ROUTE].reverse();
+
+/** Jerusalem and the Mount of Olives in Jesus' day. */
+export const FRAME_JERUSALEM: Frame = [35.222, 31.7672, 35.2665, 31.7842];
+
+/** Approximate city walls and temple courts in Jesus' time (before Agrippa's third wall). */
+export const JERUSALEM_AREAS: Area[] = [
+  {
+    name: "City walls",
+    points: [
+      [35.2275, 31.7765],
+      [35.2305, 31.778],
+      [35.2318, 31.78],
+      [35.2335, 31.7808],
+      [35.2368, 31.78],
+      [35.2367, 31.7765],
+      [35.2358, 31.7712],
+      [35.2348, 31.77],
+      [35.2318, 31.7702],
+      [35.2287, 31.7718],
+      [35.2275, 31.774],
+    ],
+  },
+  {
+    name: "Temple courts",
+    points: [
+      [35.2338, 31.7807],
+      [35.2367, 31.78],
+      [35.2366, 31.7766],
+      [35.2345, 31.7762],
+    ],
+  },
+];
+
+export const JERUSALEM_REGIONS: RegionLabel[] = [
+  land("Kidron Valley", [35.2388, 31.774]),
+  land("Mount of Olives", [35.2468, 31.776]),
+  land("Upper City", [35.2305, 31.7745]),
+];
+
+export const GOLGOTHA_DEBATE =
+  "The Church of the Holy Sepulchre (shown) has marked the site since the 4th century. Some prefer the Garden Tomb, a little to the north.";

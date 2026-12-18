@@ -38,6 +38,10 @@ import { NAHUM } from "./34-nahum";
 import { HABAKKUK } from "./35-habakkuk";
 import { ZEPHANIAH } from "./36-zephaniah";
 import { ZECHARIAH } from "./38-zechariah";
+import { MATTHEW } from "./40-matthew";
+import { MARK } from "./41-mark";
+import { LUKE } from "./42-luke";
+import { JOHN } from "./43-john";
 import { ACTS } from "./44-acts";
 import type { BookMap } from "./types";
 
@@ -75,5 +79,9 @@ export const MAPS: Record<string, BookMap[]> = {
   "35-habakkuk": HABAKKUK,
   "36-zephaniah": ZEPHANIAH,
   "38-zechariah": ZECHARIAH,
+  "40-matthew": MATTHEW,
+  "41-mark": MARK,
+  "42-luke": LUKE,
+  "43-john": JOHN,
   "44-acts": ACTS,
 };
