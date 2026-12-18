@@ -22,6 +22,22 @@ import { SECOND_CHRONICLES } from "./14-2-chronicles";
 import { EZRA } from "./15-ezra";
 import { NEHEMIAH } from "./16-nehemiah";
 import { ESTHER } from "./17-esther";
+import { JOB } from "./18-job";
+import { ISAIAH } from "./23-isaiah";
+import { JEREMIAH } from "./24-jeremiah";
+import { LAMENTATIONS } from "./25-lamentations";
+import { EZEKIEL } from "./26-ezekiel";
+import { DANIEL } from "./27-daniel";
+import { HOSEA } from "./28-hosea";
+import { JOEL } from "./29-joel";
+import { AMOS } from "./30-amos";
+import { OBADIAH } from "./31-obadiah";
+import { JONAH } from "./32-jonah";
+import { MICAH } from "./33-micah";
+import { NAHUM } from "./34-nahum";
+import { HABAKKUK } from "./35-habakkuk";
+import { ZEPHANIAH } from "./36-zephaniah";
+import { ZECHARIAH } from "./38-zechariah";
 import { ACTS } from "./44-acts";
 import type { BookMap } from "./types";
 
@@ -43,5 +59,21 @@ export const MAPS: Record<string, BookMap[]> = {
   "15-ezra": EZRA,
   "16-nehemiah": NEHEMIAH,
   "17-esther": ESTHER,
+  "18-job": JOB,
+  "23-isaiah": ISAIAH,
+  "24-jeremiah": JEREMIAH,
+  "25-lamentations": LAMENTATIONS,
+  "26-ezekiel": EZEKIEL,
+  "27-daniel": DANIEL,
+  "28-hosea": HOSEA,
+  "29-joel": JOEL,
+  "30-amos": AMOS,
+  "31-obadiah": OBADIAH,
+  "32-jonah": JONAH,
+  "33-micah": MICAH,
+  "34-nahum": NAHUM,
+  "35-habakkuk": HABAKKUK,
+  "36-zephaniah": ZEPHANIAH,
+  "38-zechariah": ZECHARIAH,
   "44-acts": ACTS,
 };

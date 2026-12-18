@@ -41,7 +41,7 @@ export const water = (name: string, at: LonLat): RegionLabel => ({
 /** The whole land of Israel, Dan to Beersheba, with the Transjordan. */
 export const FRAME_LAND: Frame = [33.95, 30.45, 36.75, 33.8];
 /** Judah, Benjamin and the coastal plain. */
-export const FRAME_JUDAH: Frame = [34.35, 31.15, 35.85, 32.3];
+export const FRAME_JUDAH: Frame = [34.35, 31.15, 35.85, 32.42];
 /** Galilee and the Sea of Galilee. */
 export const FRAME_GALILEE: Frame = [34.9, 32.45, 36.0, 33.4];
 /** Egypt to Mesopotamia. */
