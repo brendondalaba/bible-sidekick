@@ -164,7 +164,7 @@ export const ACTS: BookMap[] = [
       ),
       place(
         "Paphos",
-        [32.41, 34.76],
+        [32.43, 34.78],
         "13:6–12",
         "Filled with the Spirit, Paul rebuked the sorcerer Elymas, and the governor Sergius Paulus believed.",
         { label: "w" }
@@ -523,7 +523,7 @@ export const ACTS: BookMap[] = [
       ),
       place(
         "Fair Havens",
-        [24.77, 34.93],
+        [24.79, 34.95],
         "27:8–13",
         "Paul warned that sailing on would bring disaster, but the captain decided to push on.",
         { label: "s" }
@@ -552,7 +552,7 @@ export const ACTS: BookMap[] = [
       ),
       place(
         "Puteoli",
-        [14.12, 40.82],
+        [14.13, 40.835],
         "28:13–14",
         "They landed here and found believers who hosted them for a week.",
         { label: "e" }
@@ -595,7 +595,7 @@ export const ACTS: BookMap[] = [
       { name: "Sea of Adria", at: [19.2, 37.2], kind: "water" },
       { name: "Syrtis", at: [18.4, 31.6], kind: "water" },
       { name: "Italy", at: [16.0, 40.6], kind: "land" },
-      { name: "Crete", at: [24.6, 35.45], kind: "land" },
+      { name: "Crete", at: [24.85, 35.2], kind: "land" },
       { name: "Achaia", at: [22.0, 38.9], kind: "land" },
       { name: "Asia", at: [29.0, 38.6], kind: "land" },
       { name: "Africa", at: [22.0, 31.6], kind: "land" },

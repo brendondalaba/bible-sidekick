@@ -120,7 +120,7 @@ export const EXODUS: BookMap[] = [
     ],
     regions: [
       { name: "Mediterranean Sea", at: [32.6, 31.55], kind: "water" },
-      { name: "Gulf of Suez", at: [33.15, 28.25], kind: "water" },
+      { name: "Gulf of Suez", at: [33.4, 28.3], kind: "water" },
       { name: "Gulf of Aqaba", at: [34.72, 28.75], kind: "water" },
       { name: "Goshen", at: [31.55, 30.25], kind: "land" },
       { name: "Egypt", at: [31.35, 29.1], kind: "land" },
