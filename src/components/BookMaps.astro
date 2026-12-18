@@ -1,0 +1,352 @@
+---
+/*
+ * Maps tab: one or more maps of where a book's events happen.
+ * The maps are drawn at build time from real coastlines (see mapGeometry.ts);
+ * names are HTML on top of the SVG so they stay readable at any map size.
+ * Tapping a place, on the map or in the list under it, shows its note.
+ */
+import type { BookMap, LabelSide } from "@/data/maps/types";
+import {
+  basemapPaths,
+  createProjection,
+  type LonLat,
+  MAP_WIDTH,
+  pathFrom,
+} from "@/lib/mapGeometry";
+
+type Props = {
+  maps: BookMap[];
+};
+
+const { maps } = Astro.props;
+
+const ARROW = 15;
+// Tall maps stop growing at this height on wide screens.
+const MAX_HEIGHT = "36rem";
+
+const LABEL_POSITION: Record<LabelSide, string> = {
+  n: "bottom-full left-1/2 mb-6 -translate-x-1/2",
+  s: "top-full left-1/2 mt-1.5 -translate-x-1/2",
+  e: "left-full top-0 ml-3 -translate-y-[calc(50%+0.6rem)]",
+  w: "right-full top-0 mr-3 -translate-y-[calc(50%+0.6rem)]",
+  ne: "bottom-full left-full mb-5 ml-1",
+  nw: "right-full bottom-full mr-1 mb-5",
+  se: "top-full left-full ml-1",
+  sw: "top-full right-full mr-1",
+};
+// Minor places have no pin, just a dot centred on the point.
+const MINOR_LABEL_POSITION: Record<LabelSide, string> = {
+  n: "bottom-full left-1/2 mb-2 -translate-x-1/2",
+  s: "top-full left-1/2 mt-2 -translate-x-1/2",
+  e: "left-full top-1/2 ml-2 -translate-y-1/2",
+  w: "right-full top-1/2 mr-2 -translate-y-1/2",
+  ne: "bottom-full left-full mb-0.5 ml-0.5",
+  nw: "right-full bottom-full mr-0.5 mb-0.5",
+  se: "top-full left-full mt-0.5 ml-0.5",
+  sw: "top-full right-full mt-0.5 mr-0.5",
+};
+
+const drawn = maps.map((map, mapIndex) => {
+  const { height, project } = createProjection(map.frame);
+  const percent = (at: LonLat) => {
+    const [x, y] = project(at);
+    return `left:${((x / MAP_WIDTH) * 100).toFixed(2)}%;top:${((y / height) * 100).toFixed(2)}%`;
+  };
+  // Names near an edge go on the inner side, so they are never cut off.
+  const sideFor = (at: LonLat, side: LabelSide): LabelSide => {
+    const [x, y] = project(at);
+    const fx = x / MAP_WIDTH;
+    const fy = y / height;
+    let [ns, ew] = side.length === 2 ? [side[0], side[1]] : ["", ""];
+    if (side === "n" || side === "s") ns = side;
+    if (side === "e" || side === "w") ew = side;
+    if (ew === "e" && fx > 0.85) ew = "w";
+    if (ew === "w" && fx < 0.15) ew = "e";
+    if (ns === "n" && fy < 0.1) ns = "s";
+    if (ns === "s" && fy > 0.9) ns = "n";
+    return `${ns}${ew}` as LabelSide;
+  };
+  const byName = new Map(map.places.map(place => [place.name, place]));
+
+  const routes = (map.routes ?? []).map(route => {
+    const stops = route.via.map(step => {
+      if (typeof step !== "string") return { at: step, isPlace: false };
+      const place = byName.get(step);
+      if (!place) throw new Error(`${map.title}: no place called ${step}`);
+      return { at: place.at, isPlace: true };
+    });
+    const points = stops.map(stop => project(stop.at));
+
+    // A small arrowhead halfway along each leg between two named places.
+    const arrows: string[] = [];
+    let legStart = 0;
+    stops.forEach((stop, i) => {
+      if (i === 0 || !stop.isPlace) return;
+      const leg = points.slice(legStart, i + 1);
+      legStart = i;
+      const lengths = leg
+        .slice(1)
+        .map((p, j) => Math.hypot(p[0] - leg[j][0], p[1] - leg[j][1]));
+      let half = lengths.reduce((a, b) => a + b, 0) / 2;
+      for (let j = 0; j < lengths.length; j++) {
+        if (half > lengths[j]) {
+          half -= lengths[j];
+          continue;
+        }
+        const [ax, ay] = leg[j];
+        const [bx, by] = leg[j + 1];
+        const t = lengths[j] === 0 ? 0 : half / lengths[j];
+        const angle = Math.atan2(by - ay, bx - ax);
+        const tip: LonLat = [ax + (bx - ax) * t, ay + (by - ay) * t];
+        const corner = (turn: number): LonLat => [
+          tip[0] - ARROW * Math.cos(angle + turn),
+          tip[1] - ARROW * Math.sin(angle + turn),
+        ];
+        arrows.push(pathFrom([tip, corner(0.5), corner(-0.5)], true));
+        break;
+      }
+    });
+
+    return {
+      name: route.name,
+      isSecondary: route.isSecondary ?? false,
+      line: pathFrom(points, false),
+      arrows: arrows.join(""),
+    };
+  });
+
+  return {
+    ...map,
+    id: `map-${mapIndex + 1}`,
+    height,
+    paths: basemapPaths(map.frame),
+    routes,
+    percent,
+    sideFor,
+  };
+});
+---
+
+<div class="space-y-12">
+  {
+    
+    drawn.map((map, mapIndex) => (
+      <section aria-labelledby={`${map.id}-title`} data-map class="space-y-3">
+        <div>
+          <h2
+            id={`${map.id}-title`}
+            class="font-display font-semibold text-xl tracking-tight sm:text-2xl"
+          >
+            <span class="section-num" aria-hidden="true">
+              {String(mapIndex + 1).padStart(2, "0")}
+            </span>{" "}
+            {map.title}
+          </h2>
+          <p class="eyebrow mt-1">{map.covers}</p>
+        </div>
+
+        <figure class="space-y-3">
+          <div
+            class="@container relative overflow-hidden rounded-xl border bg-map-water"
+            style={`aspect-ratio:${MAP_WIDTH}/${map.height};max-width:calc(${MAX_HEIGHT} * ${(MAP_WIDTH / map.height).toFixed(3)})`}
+          >
+            <svg
+              viewBox={`0 0 ${MAP_WIDTH} ${map.height}`}
+              class="absolute inset-0 size-full"
+              aria-hidden="true"
+            >
+              <path
+                d={map.paths.land}
+                fill-rule="evenodd"
+                class="fill-map-land stroke-map-coast"
+                stroke-width="1.5"
+                vector-effect="non-scaling-stroke"
+                stroke-linejoin="round"
+              />
+              <path
+                d={map.paths.lakes}
+                class="fill-map-water stroke-map-coast"
+                stroke-width="1"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                d={map.paths.rivers}
+                fill="none"
+                class="stroke-map-river"
+                stroke-width="1.5"
+                vector-effect="non-scaling-stroke"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              {map.routes.map(route => (
+                <g
+                  class={
+                    route.isSecondary
+                      ? "fill-muted-foreground stroke-muted-foreground"
+                      : "fill-primary stroke-primary"
+                  }
+                >
+                  <path
+                    d={route.line}
+                    fill="none"
+                    stroke-width={route.isSecondary ? 1.75 : 2.5}
+                    stroke-dasharray={route.isSecondary ? "5 4" : undefined}
+                    vector-effect="non-scaling-stroke"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path d={route.arrows} stroke="none" />
+                </g>
+              ))}
+            </svg>
+
+            {(map.regions ?? []).map(region => (
+              <span
+                aria-hidden="true"
+                class:list={[
+                  "-translate-x-1/2 -translate-y-1/2 pointer-events-none absolute whitespace-nowrap text-[0.625rem] @xl:text-xs",
+                  region.kind === "water"
+                    ? "text-map-water-foreground italic"
+                    : "font-mono text-muted-foreground uppercase tracking-widest",
+                ]}
+                style={map.percent(region.at)}
+              >
+                {region.name}
+              </span>
+            ))}
+
+            {map.places.map((place, placeIndex) => {
+              const side = map.sideFor(place.at, place.label ?? "e");
+              return (
+                <button
+                  type="button"
+                  data-place={placeIndex}
+                  aria-pressed="false"
+                  class="map-place group absolute size-0"
+                  style={map.percent(place.at)}
+                >
+                  {place.isMinor ? (
+                    <span
+                      aria-hidden="true"
+                      class="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/70 ring-2 ring-map-land group-aria-pressed:bg-primary group-aria-pressed:ring-primary/30"
+                    />
+                  ) : (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 20 26"
+                      class="absolute h-6.5 w-5 -translate-x-1/2 -translate-y-full text-primary drop-shadow-sm transition-transform duration-150 group-hover:scale-110 group-aria-pressed:scale-125 motion-reduce:transition-none"
+                      style="transform-origin: 50% 100%"
+                    >
+                      <path
+                        d="M10 25.5C10 25.5 1 15.8 1 9.8a9 9 0 0 1 18 0c0 6-9 15.7-9 15.7Z"
+                        fill="currentColor"
+                        class="stroke-map-land"
+                        stroke-width="1.5"
+                      />
+                      <circle cx="10" cy="9.8" r="3.4" class="fill-map-land" />
+                    </svg>
+                  )}
+                  <span
+                    class:list={[
+                      "absolute whitespace-nowrap rounded-md border bg-surface px-1.5 py-0.5 font-medium text-[0.6875rem] text-surface-foreground leading-tight shadow-sm @xl:text-xs group-hover:border-primary group-focus-visible:outline-2 group-focus-visible:outline-ring group-aria-pressed:border-primary group-aria-pressed:bg-primary group-aria-pressed:text-primary-foreground",
+                      place.isMinor
+                        ? `${MINOR_LABEL_POSITION[side]} hidden @xl:block`
+                        : LABEL_POSITION[side],
+                    ]}
+                  >
+                    {place.name}
+                  </span>
+                  {/* A finger-sized target around the point. */}
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      "-translate-x-1/2 absolute size-8 rounded-full",
+                      place.isMinor ? "-translate-y-1/2" : "-translate-y-full",
+                    ]}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <figcaption class="text-muted-foreground text-sm">
+            {map.caption}
+          </figcaption>
+        </figure>
+
+        <div class="rounded-xl border bg-surface p-4 text-surface-foreground" aria-live="polite">
+          <p data-detail-empty class="text-muted-foreground text-sm">
+            Tap a place on the map or in the list below to read what happened
+            there.
+          </p>
+          {map.places.map((place, placeIndex) => (
+            <div data-detail={placeIndex} hidden>
+              <p class="flex flex-wrap items-baseline gap-x-2">
+                <span class="font-display font-semibold">{place.name}</span>
+                <span class="font-mono text-muted-foreground text-xs">
+                  {place.refs}
+                </span>
+              </p>
+              <p class="mt-1 text-sm">{place.note}</p>
+              {place.debated && (
+                <p class="mt-2 border-l-2 pl-2 text-muted-foreground text-xs">
+                  <span class="font-medium">Location debated.</span>{" "}
+                  {place.debated}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <ul class="flex flex-wrap gap-1.5" aria-label={`Places on ${map.title}`}>
+          {map.places.map((place, placeIndex) => (
+            <li>
+              <button
+                type="button"
+                data-place={placeIndex}
+                aria-pressed="false"
+                class="press inline-flex h-8 items-center rounded-full border px-3 text-muted-foreground text-sm hover:border-primary hover:text-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              >
+                {place.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  <p class="text-muted-foreground text-xs">
+    Locations and routes are approximate. Where a site is debated, the map shows
+    the traditional location. Coastlines are today's, from Natural Earth.
+  </p>
+</div>
+
+<script>
+  // One place selected per map; the pin and its list chip share the state.
+  for (const map of document.querySelectorAll<HTMLElement>("[data-map]")) {
+    const buttons = map.querySelectorAll<HTMLButtonElement>("[data-place]");
+    const details = map.querySelectorAll<HTMLElement>("[data-detail]");
+    const empty = map.querySelector<HTMLElement>("[data-detail-empty]");
+
+    function select(index: string | null) {
+      for (const button of buttons) {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.place === index)
+        );
+      }
+      for (const detail of details) {
+        detail.hidden = detail.dataset.detail !== index;
+      }
+      if (empty) empty.hidden = index !== null;
+    }
+
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const isSelected = button.getAttribute("aria-pressed") === "true";
+        select(isSelected ? null : (button.dataset.place ?? null));
+      });
+    }
+  }
+</script>

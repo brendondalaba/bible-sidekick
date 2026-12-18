@@ -1,0 +1,132 @@
+import type { BookMap } from "./types";
+
+export const EXODUS: BookMap[] = [
+  {
+    title: "Out of Egypt to Mount Sinai",
+    covers: "Exodus 1–19",
+    caption:
+      "God led Israel out of slavery, not by the short coast road through Philistine land, but the long way through the wilderness to meet Him at Sinai (13:17–18).",
+    frame: [30.7, 27.75, 35.75, 31.75],
+    places: [
+      {
+        name: "Rameses",
+        at: [31.83, 30.8],
+        refs: "1:11; 12:37",
+        note: "A store city the Israelites built as slaves, and the starting point of the Exodus on the night of the first Passover.",
+        label: "n",
+      },
+      {
+        name: "Pithom",
+        at: [31.96, 30.54],
+        refs: "1:11",
+        note: "The other store city built by Israelite forced labor.",
+        isMinor: true,
+        label: "w",
+      },
+      {
+        name: "Succoth",
+        at: [32.1, 30.55],
+        refs: "12:37; 13:20",
+        note: "Israel's first camp after leaving Rameses.",
+        isMinor: true,
+        label: "s",
+      },
+      {
+        name: "Red Sea crossing",
+        at: [32.56, 29.98],
+        refs: "14:1–31",
+        note: "Trapped between Pharaoh's army and the sea, Israel watched God part the waters. They crossed on dry ground, and the sea returned over the Egyptians.",
+        label: "w",
+        debated:
+          'The Hebrew is Yam Suph, "Sea of Reeds." Proposals include the Bitter Lakes or Lake Timsah, the head of the Gulf of Suez (shown), and the Gulf of Aqaba.',
+      },
+      {
+        name: "Marah",
+        at: [32.95, 29.45],
+        refs: "15:22–26",
+        note: 'After three days without water, they found only bitter water. God made it sweet and revealed Himself as "the Lord who heals you."',
+        isMinor: true,
+        label: "e",
+      },
+      {
+        name: "Elim",
+        at: [33.05, 29.25],
+        refs: "15:27",
+        note: "An oasis with twelve springs and seventy palm trees, where Israel camped by the water.",
+        isMinor: true,
+        label: "e",
+      },
+      {
+        name: "Wilderness of Sin",
+        at: [33.25, 28.95],
+        refs: "16:1–36",
+        note: "When the people grumbled for food, God sent quail in the evening and manna every morning.",
+        isMinor: true,
+        label: "w",
+      },
+      {
+        name: "Rephidim",
+        at: [33.65, 28.7],
+        refs: "17:1–16",
+        note: "Water flowed from the rock, and Israel defeated Amalek while Moses' hands were held up.",
+        label: "w",
+      },
+      {
+        name: "Mount Sinai",
+        at: [33.975, 28.539],
+        refs: "3:1–12; 19:1–20:21",
+        note: "Where God first called Moses from the burning bush, and where He later gave Israel the Ten Commandments and made His covenant with them.",
+        label: "s",
+        debated:
+          "Tradition since early Christian times places it at Jebel Musa in the southern Sinai (shown). Others suggest Jebel Serbal, Har Karkom, or Jebel al-Lawz in Arabia.",
+      },
+      {
+        name: "Midian",
+        at: [35.15, 28.3],
+        refs: "2:15–3:1",
+        note: "Moses fled here after killing an Egyptian, married Zipporah, and spent 40 years as a shepherd.",
+        label: "s",
+      },
+    ],
+    routes: [
+      {
+        name: "The Exodus",
+        via: [
+          "Rameses",
+          "Succoth",
+          [32.35, 30.3],
+          "Red Sea crossing",
+          [32.72, 29.82],
+          "Marah",
+          "Elim",
+          "Wilderness of Sin",
+          [33.45, 28.85],
+          "Rephidim",
+          "Mount Sinai",
+        ],
+      },
+      {
+        name: "Moses flees to Midian",
+        via: [
+          "Rameses",
+          [32.4, 30.6],
+          [33.6, 30.3],
+          [34.6, 29.9],
+          [35.0, 29.4],
+          "Midian",
+        ],
+        isSecondary: true,
+      },
+    ],
+    regions: [
+      { name: "Mediterranean Sea", at: [32.6, 31.55], kind: "water" },
+      { name: "Gulf of Suez", at: [33.15, 28.25], kind: "water" },
+      { name: "Gulf of Aqaba", at: [34.72, 28.75], kind: "water" },
+      { name: "Goshen", at: [31.55, 30.25], kind: "land" },
+      { name: "Egypt", at: [31.35, 29.1], kind: "land" },
+      { name: "Wilderness of Shur", at: [33.55, 30.55], kind: "land" },
+      { name: "Wilderness of Paran", at: [34.2, 29.25], kind: "land" },
+      { name: "Canaan", at: [35.1, 31.45], kind: "land" },
+    ],
+  },
+];
